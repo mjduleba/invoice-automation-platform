@@ -79,7 +79,7 @@ class Settings(BaseSettings):
 
     environment: Environment = Environment.LOCAL
     # Async SQLAlchemy URL; local default matches docker-compose
-    database_url: str = "postgresql+asyncpg://app:app@localhost:5432/app_dev"
+    database_url: str = "postgresql+asyncpg://app:app@localhost:5434/app_dev"
     # Hosts accepted by TrustedHostMiddleware; comma-separated in env
     allowed_hosts: Annotated[list[str], NoDecode] = ["localhost", "127.0.0.1"]
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
