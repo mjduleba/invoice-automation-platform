@@ -1,0 +1,10 @@
+# Allowlist: only what the image needs reaches the build context (no .env, .venv or caches)
+*
+!backend/pyproject.toml
+!backend/uv.lock
+!backend/.python-version
+!backend/app/
+!backend/tests/
+
+# Never ship bytecode caches
+**/__pycache__
