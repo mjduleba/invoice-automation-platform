@@ -7,12 +7,28 @@ from typer.testing import CliRunner
 from app.cli import cli
 from app.core.config import Environment, Settings
 from app.main import create_app
+from tests.conftest import make_client
 
 
-async def test_health_returns_ok(client: AsyncClient) -> None:
+async def test_health_reports_database_ok(client: AsyncClient) -> None:
+    # Uses the app's real session factory against the test database
     response = await client.get("/api/v1/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+    assert response.json() == {"status": "ok", "database": "ok"}
+
+
+async def test_health_returns_503_when_database_unreachable(settings: Settings) -> None:
+    # Nothing listens on port 1, so the connection is refused at once
+    unreachable_settings = settings.model_copy(
+        update={"database_url": "postgresql+asyncpg://app:app@127.0.0.1:1/none"}
+    )
+    unreachable_app = create_app(unreachable_settings)
+    async with make_client(unreachable_app) as unreachable_client:
+        response = await unreachable_client.get("/api/v1/health")
+    await unreachable_app.state.engine.dispose()
+
+    assert response.status_code == 503
+    assert response.json() == {"status": "unavailable", "database": "unavailable"}
 
 
 async def test_docs_served_outside_production(client: AsyncClient) -> None:
