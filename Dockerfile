@@ -48,6 +48,9 @@ RUN groupadd --system app && useradd --system --gid app --no-create-home app
 WORKDIR /app
 COPY --from=builder /opt/venv /opt/venv
 COPY backend/app ./app
+# Migrations ship in the image for the invoicing-migrate job (alembic upgrade head)
+COPY backend/alembic.ini ./
+COPY backend/alembic ./alembic
 USER app
 # Cloud Run sets PORT (8080 by default); exec makes uvicorn PID 1 for clean shutdown
 CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8080} --proxy-headers"]

@@ -5,6 +5,8 @@
 !backend/.python-version
 !backend/app/
 !backend/tests/
+!backend/alembic.ini
+!backend/alembic/
 
 # Never ship bytecode caches
 **/__pycache__
