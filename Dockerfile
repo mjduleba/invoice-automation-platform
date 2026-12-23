@@ -7,7 +7,7 @@
 ARG PYTHON_VERSION=3.15
 
 # uv binary, pinned to the version that wrote uv.lock
-FROM ghcr.io/astral-sh/uv:0.13.15 AS uv
+FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
 
 FROM python:${PYTHON_VERSION}-slim AS base
 # Bytecode compiled at install; venv outside /app so bind mounts don't hide it
