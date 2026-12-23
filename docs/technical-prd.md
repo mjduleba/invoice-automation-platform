@@ -203,7 +203,7 @@ Common rules:
 | GET | /reports/revenue | Revenue by month or service for a date range | Owner, Admin |
 | GET | /exports/{invoices, invoice-lines, payments}.csv | CSV for a date range | Owner, Admin |
 | GET, PATCH | /settings | Business profile and invoice settings | Owner, Admin |
-| GET | /healthz | Liveness and database check for the uptime monitor | Public, no data returned |
+| GET | /health | Liveness and database check for the uptime monitor | Public, no data returned |
 | POST | /internal/tasks/render-pdf | Cloud Tasks target that fills one invoice's Excel file, converts it to PDF through Gotenberg and stores both | Cloud Tasks OIDC token |
 | POST | /internal/tasks/send-invoice | Cloud Tasks target that sends one invoice email | Cloud Tasks OIDC token |
 
@@ -390,9 +390,9 @@ One GCP project in us-east1 hosts staging and production side by side, separated
 | Secret Manager | app-secrets-prod, app-secrets-staging | One JSON secret per environment (session signing key, TOTP encryption key, database password, AOL app password, Sentry DSN), exposed as environment variables; two versions, under the six free |
 | Artifact Registry | invoicing (Docker) | Images tagged with the git commit SHA; cleanup policy keeps the last few images to stay under the 0.5 GB free |
 | Service accounts | run-web, run-jobs, scheduler-invoker, github-deployer | Least privilege: Secret Accessor, Object Admin on its own bucket, Cloud Tasks Enqueuer, Token Creator on itself, Run Invoker on invoicing-pdf and Vertex AI User (run-web only); deployer authenticates through Workload Identity Federation |
-| Monitoring | Uptime check, alert policies, budget | /healthz every 5 minutes, including a database check; alerts on 5xx spikes, failed tasks or jobs and missed backups; billing budget alert at $1 |
+| Monitoring | Uptime check, alert policies, budget | /api/v1/health every 5 minutes, including a database check; alerts on 5xx spikes, failed tasks or jobs and missed backups; billing budget alert at $1 |
 
-The container is a multi-stage build: Node builds the React app, then a python:3.12-slim image installs dependencies, copies in the built frontend and runs uvicorn on $PORT with proxy headers on. The API reaches Postgres at the VM's reserved internal IP over Direct VPC egress; /healthz checks the database connection.
+The container is a multi-stage build: Node builds the React app, then a python:3.15-slim image installs dependencies, copies in the built frontend and runs uvicorn on $PORT with proxy headers on. The API reaches Postgres at the VM's reserved internal IP over Direct VPC egress; /api/v1/health checks the database connection.
 
 ```mermaid
 flowchart LR
@@ -482,3 +482,4 @@ The PRD is buildable now on the defaults below; the A-rows change only data and 
 | D-11 | Billing scopes | Each account bills monthly or per event; the owner can bill a month, a storm or a single job | Decided |
 | A-12 | Owner's phone | iPhone, for hands-free capture through a Siri Shortcut; on Android, the in-app mic button, plus Google Assistant where the phone allows | Owner |
 | D-12 | Voice agent | Gemini on Vertex AI with function calling and structured output; drafts always need the owner's confirmation; Google's Agent Development Kit is optional | Decided |
+| D-13 | Health check path | /api/v1/health instead of /healthz: Cloud Run reserves some paths ending in z, so /healthz never reaches the container | Decided |

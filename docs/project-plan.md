@@ -102,7 +102,7 @@ Auth is the one piece built in-house. It uses only vetted primitives, no custom 
 
 | Layer | Choice | Why |
 | --- | --- | --- |
-| Backend | Python 3.12, FastAPI + Pydantic v2, uvicorn | Typed async routes, OpenAPI docs out of the box |
+| Backend | Python 3.15, FastAPI + Pydantic v2, uvicorn | Typed async routes, OpenAPI docs out of the box |
 | Data access | SQLAlchemy 2.0 (async, asyncpg) + Alembic | Typed models, row locks for invoice numbers, versioned migrations |
 | Auth | pwdlib (Argon2), pyotp, starlette-csrf, server-side sessions | Session login, TOTP and password reset for a browser app on one domain |
 | Settings | pydantic-settings | Config from environment variables, filled from Secret Manager |
